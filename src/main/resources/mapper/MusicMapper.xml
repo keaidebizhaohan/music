@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.reward_project.music.mapper.MusicMapper">
+<!--    resultmapping-->
+    <!--  根据用户ID查询用户  -->
+    <select id="queryById">
+        SELECT * FROM `music` WHERE id = #{id}
+    </select>
+
+    <select id="queryByIds">
+        <!-- 批量查询-->
+        SELECT * FROM `music` WHERE id IN
+        <foreach item="id" collection="musicIds" open ="(" separator="," close =")">
+            #{id}
+        </foreach>
+        <!--按照id传入的顺序返回结果-->
+        ORDER BY FIELD (id,
+        <foreach item="id" collection="musicIds" separator=",">
+            #{id}
+        </foreach>
+        )
+    </select>
+
+    <select id="queryByName">
+        SELECT * FROM `music` WHERE name = #{name}
+    </select>
+
+    <select id="queryByNameOrLyrics">
+        SELECT * FROM `music` WHERE name LIKE CONCAT('%', #{content}, '%')") || lyrics LIKE CONCAT('%', #{content}, '%')")
+    </select>
+
+    <select id="add">
+<!--        时间类: now()不是对象传入-->
+        insert into `music`(name, duration, price, source, singer, lyrics, create_time, update_time, status, tags)
+        values
+        (#{name}, #{duration}, #{price}, #{source}, #{singer}, #{lyrics}, now(), now(), #{status}, #{tags})
+    </select>
+
+    <select id="update">
+        update `music`
+        set
+        name = #{name},
+        duration = #{duration},
+        price = #{price},
+        source = #{source},
+        singer = #{singer},
+        lyrics = #{lyrics},
+        update_time = now(),
+        status = #{status},
+        tags = #{tags}
+        where id = #{id}
+    </select>
+
+    <select id="findAll">
+        SELECT * FROM `music`
+    </select>
+</mapper>
